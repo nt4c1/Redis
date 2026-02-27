@@ -12,6 +12,7 @@ import io.grpc.Status;
 import io.micronaut.data.model.Page;
 import io.micronaut.data.model.Pageable;
 import io.micronaut.data.model.Slice;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Singleton;
 
 @Singleton
@@ -21,6 +22,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final Mapper mapper;
     private final GenericMapper  genericMapper;
+    private final ObjectMapper objectMapper;
 
     public void checkPageAndSize(int page, int size) {
         if (page < 0 || size <= 0) {
@@ -31,11 +33,12 @@ public class ProductService {
     }
 
     public ProductService(RedisUtil redisUtil,
-                          ProductRepository productRepository, Mapper mapper, GenericMapper genericMapper) {
+                          ProductRepository productRepository, Mapper mapper, GenericMapper genericMapper, ObjectMapper objectMapper) {
         this.redisUtil = redisUtil;
         this.productRepository = productRepository;
         this.mapper = mapper;
         this.genericMapper = genericMapper;
+        this.objectMapper = objectMapper;
     }
 
     public ProductResponse createProduct(String name, double price) {
@@ -89,9 +92,7 @@ public class ProductService {
             return redisUtil.get(cacheKey, ProductResponse.class);
         }
     }
-    public Slice<ProductEntity> list(Pageable pageable) {
-        return productRepository.findAll(pageable);
-    }
+    public Slice<ProductEntity> list(Pageable pageable) { return productRepository.findAll(pageable);}
 
     public Page<ProductEntity> listAll(Pageable pageable) {
         return productRepository.findAll(pageable);
@@ -108,7 +109,7 @@ public class ProductService {
             return genericMapper.fromPage(pageResult);
         }
         else  if("slice".equalsIgnoreCase(type)) {
-            Slice<ProductEntity> sliceResult = productRepository.findSice(pageable);
+            Slice<ProductEntity> sliceResult = productRepository.findSlice(pageable);
             return genericMapper.fromSlice(sliceResult);
         }
         else {

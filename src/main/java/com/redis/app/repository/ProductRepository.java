@@ -9,5 +9,5 @@ import io.micronaut.data.repository.PageableRepository;
 
 @Repository
 public interface ProductRepository extends PageableRepository<ProductEntity, String> {
-    Slice<ProductEntity> findSice(Pageable pageable);
+    Slice<ProductEntity> findSlice(Pageable pageable);
 }
